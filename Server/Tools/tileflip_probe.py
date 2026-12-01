@@ -14,7 +14,11 @@ gRPC のライブラリは使わず、HTTP/2 は curl に任せ、Protocol Buffe
     # 差し替え指示を 2 秒ぶん受け取り、流れ方を並べて見る
     $ Tools/tileflip_probe.py flips --kind clockwise-spiral --rows 6 --columns 8 --trace
 
-対応しているのは openapi.yaml に書いてある 2 つのメソッドで、
+    # ヘルスチェック (grpc.health.v1.Health/Check)。SERVING なら終了コード 0
+    $ Tools/tileflip_probe.py health
+    $ Tools/tileflip_probe.py health --service tiledflipper.v1.TileFlipService
+
+対応しているのは openapi.yaml に書いてある 2 つのメソッドとヘルスチェックで、
 メッセージの形も openapi.yaml (と Sources/.../Protos/tiledflipper.proto) に合わせてある。
 片方を変えたらこちらも直すこと。
 """
@@ -245,6 +249,27 @@ def flips(args):
     return 1 if out_of_range else 0
 
 
+HEALTH_STATUSES = {0: "UNKNOWN", 1: "SERVING", 2: "NOT_SERVING", 3: "SERVICE_UNKNOWN"}
+
+
+def health(args):
+    """grpc.health.v1.Health/Check を呼ぶ。SERVING なら 0、それ以外は 1 で終わる。"""
+    request = _message_field_text(1, args.service) if args.service else b""
+    messages = call("grpc.health.v1.Health/Check", request, args.host, args.port, args.timeout)
+    if not messages:
+        print("応答がありません")
+        return 1
+
+    status = _parse(messages[0]).get(1, [0])[0]
+    name = HEALTH_STATUSES.get(status, str(status))
+    print(f"{args.service or '(server)'}: {name}")
+    return 0 if status == 1 else 1
+
+
+def _message_field_text(number, text):
+    return _message_field(number, text.encode())
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
         description=__doc__.splitlines()[0],
@@ -271,6 +296,12 @@ def main(argv):
     stream.add_argument("--columns-per-drop", type=int, help="falling-column: 何カラムに 1 本落とすか")
     stream.add_argument("--trace", action="store_true", help="流れた順に (row,column) を並べる")
     stream.set_defaults(run=flips)
+
+    check = subcommands.add_parser("health", help="grpc.health.v1.Health/Check を呼んで状態を見る")
+    check.add_argument("--service", default="",
+                       help=f"状態を見るサービスの完全名 (既定: \"\" = サーバー全体。例: {SERVICE})")
+    check.add_argument("--timeout", type=float, default=2, help="待つ秒数 (既定: 2)")
+    check.set_defaults(run=health)
 
     args = parser.parse_args(argv)
     try:

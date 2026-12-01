@@ -1,5 +1,5 @@
 {
-  "originHash" : "efd3e9427503f343370a2654f60e4cc09457f4ea31af950575207a0161b308ff",
+  "originHash" : "c150dd74b2efe26c6d6089ba32df65af8c387bfc1569c0aed19a07d147e2be67",
   "pins" : [
     {
       "identity" : "grpc-swift-2",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "28cdd63ef88583ddc67d7bb179eab46fab465ce9",
         "version" : "2.4.2"
+      }
+    },
+    {
+      "identity" : "grpc-swift-extras",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/grpc/grpc-swift-extras.git",
+      "state" : {
+        "revision" : "f50f6d8dcbcf11403b125e9a7cc2502f85a88602",
+        "version" : "2.2.1"
       }
     },
     {
@@ -98,6 +107,15 @@
       "state" : {
         "revision" : "47d3869a7291f085c1fb9fb1e6d3b97a793f45c6",
         "version" : "4.5.1"
+      }
+    },
+    {
+      "identity" : "swift-distributed-tracing",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-distributed-tracing.git",
+      "state" : {
+        "revision" : "9f982a7ec8dd815bf57024e39de592813ca14399",
+        "version" : "1.7.4"
       }
     },
     {

@@ -20,6 +20,7 @@ swift run TiledFlipperServer
 ```
 配布: Online artwork (revision 3) <- https://irimasu.sakura.ne.jp/tileflipper/Albumartworks3.zip
 TiledFlipperServer listening on [ipv4]127.0.0.1:31415
+Health check: grpc.health.v1.Health ("", tiledflipper.v1.TileFlipService)
 ```
 
 既定では `127.0.0.1:31415` で待ち受ける。シミュレータからはこのままで
@@ -48,9 +49,22 @@ swift run TiledFlipperServer --host 0.0.0.0 --port 31415
 swift run TiledFlipperServer &
 ```
 
+## ヘルスチェック
+
+同じポートで gRPC 標準のヘルスチェック (`grpc.health.v1.Health`) も提供している。
+
+```sh
+Tools/tileflip_probe.py health
+# => (server): SERVING
+```
+
+詳しくは [HealthCheck.md](./HealthCheck.md) を参照。
+
 ## 終了
 
 フォアグラウンドで動かしている場合は `Ctrl-C` で止める。
+ヘルスチェックを `NOT_SERVING` にしてから終了処理を始め、`Flips` のストリームが
+残っていれば最大 5 秒待ってから打ち切る。待たずに止めたいときはもう一度 `Ctrl-C`。
 
 バックグラウンドで動かしている場合はプロセスを探して止める。
 

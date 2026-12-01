@@ -35,7 +35,11 @@ container rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 echo "== コンテナを起動 =="
 # ボリュームマウントはディレクトリ単位なので Server/ ごとマウントし、
 # ArtworkPackages.local.json があれば --catalog で指す。
-RUN_ARGS=(--host 0.0.0.0 --port 8080)
+# ポートはローカル実行 (swift run) と同じ 31415 に揃える。ContainerLauncher の
+# gRPC ヘルスチェック (grpc.health.v1.Health/Check) もこのポートを叩く。
+# Cloud Run 向けの既定 (Containerfile の CMD) は 8080 のまま。
+PORT=31415
+RUN_ARGS=(--host 0.0.0.0 --port "$PORT")
 if [ -f Server/ArtworkPackages.local.json ]; then
     RUN_ARGS+=(--catalog /data/ArtworkPackages.local.json)
 fi
@@ -52,9 +56,10 @@ address = info["networks"][0]["address"].split("/")[0]
 print(address)
 ')"
 
-ENDPOINT_URL="http://${ADDRESS}:8080"
+ENDPOINT_URL="http://${ADDRESS}:${PORT}"
 echo "TiledFlipperServer: ${ENDPOINT_URL}"
 container logs "$CONTAINER_NAME"
+echo "ヘルスチェック: Server/Tools/tileflip_probe.py --host ${ADDRESS} --port ${PORT} health"
 
 if [ -f "$ENDPOINT_FILE" ]; then
     printf '# run-in-container.sh が自動更新 (%s)\n%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$ENDPOINT_URL" >"$ENDPOINT_FILE"

@@ -28,6 +28,10 @@ let package = Package(
         .package(url: "https://github.com/grpc/grpc-swift-protobuf.git", from: "2.4.0"),
         // HTTP/2 のトランスポート (SwiftNIO 上に載っている実装)。
         .package(url: "https://github.com/grpc/grpc-swift-nio-transport.git", from: "2.0.0"),
+        // 標準のヘルスチェック・サービス (grpc.health.v1.Health) の実装。
+        .package(url: "https://github.com/grpc/grpc-swift-extras.git", from: "2.0.0"),
+        // SIGTERM / SIGINT を async なシーケンスとして受け取る (終了処理の合図)。
+        .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.6.0"),
         // 実行ファイルの引数 (--host / --port) を読む。
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0"),
     ],
@@ -39,6 +43,8 @@ let package = Package(
                 .product(name: "GRPCCore", package: "grpc-swift-2"),
                 .product(name: "GRPCNIOTransportHTTP2", package: "grpc-swift-nio-transport"),
                 .product(name: "GRPCProtobuf", package: "grpc-swift-protobuf"),
+                .product(name: "GRPCHealthService", package: "grpc-swift-extras"),
+                .product(name: "UnixSignals", package: "swift-service-lifecycle"),
             ],
             plugins: [
                 // Protos/ に置いた .proto から、ビルド時にスタブを生成する。
